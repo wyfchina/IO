@@ -1,0 +1,24 @@
+﻿param_key,param_value,unit_or_enum,description
+time_calendar_basis,CALENDAR_DAYS,CALENDAR_DAYS / WORKING_DAYS,全系统强制统一自然日口径
+fdu_calibration_mode,GAMMA_CALIBRATED,PURE_FORWARD / GAMMA_CALIBRATED / BLENDED,FDU前瞻校准口径：主力推荐计划兑现率校准版
+blended_forward_weight_theta,0.70,0~1,仅BLENDED模式有效：未来滚动计划权重
+flow_min_horizon_qty_threshold,12,基础单位/视界,三轨自动分流门槛：视界毛需求<12且长交期自动入DISCRETE_RESERVE
+wacc_annual_rate,0.08,比例/年,企业资金成本率(WACC=8%/年)
+default_lambda_yr_cost,8000,元/个·年,单个缓冲点年化管理与盘点门槛费
+max_total_buffers_kmax,,个(留空不限),全系统最大缓冲点数预算上限
+default_alpha_batch,0.90,0.5~0.99,商业星座批产默认CVaR置信水平
+default_alpha_custom,0.95,0.5~0.99,高可靠定制发射窗口默认CVaR置信水平
+ltf_mode,FIXED_TIER,FIXED_TIER / SOS2_PIECEWISE,LTF计算模式开关
+ltf_short_val,0.70,无量纲,SHORT(<15天)默认LTF
+ltf_medium_val,0.50,无量纲,MEDIUM(15~60天)默认LTF
+ltf_long_val,0.30,无量纲,LONG(60~180天)默认LTF
+ltf_ultra_long_val,0.15,无量纲,ULTRA_LONG(>180天宇航超长交期)专属LTF
+vf_low_val,0.25,无量纲,LOW综合波动等级默认VF
+vf_medium_val,0.50,无量纲,MEDIUM综合波动等级默认VF
+vf_high_val,0.75,无量纲,HIGH综合波动等级默认VF
+cv_threshold_low,0.30,无量纲,波次聚合CV低于此值归为LOW波动
+cv_threshold_high,0.70,无量纲,波次聚合CV高于此值归为HIGH波动
+stress1_target_constellation,CONST_A,星座编码,黑天鹅压测1：受发射延期冲击的主力星座
+stress1_constellation_delay_months,6,月,黑天鹅压测1：主力星座发射推迟月数
+stress2_radhard_lt_multiplier,2.0,倍数,黑天鹅压测2：进口宇航抗辐射芯片交期翻倍系数
+stress2_custom_tvac_extra_rework_days,60,自然日,黑天鹅压测2：定制星热真空连续2次返工额外冲击天数

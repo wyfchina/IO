@@ -1,0 +1,4 @@
+﻿drum_resource_id,drum_resource_name,workshop,protection_policy,max_feeding_lt_days,booking_lead_days,batch_capacity_units,custom_capacity_units,batch_run_days_mean,batch_run_days_std,batch_fpy,custom_run_days_mean,custom_run_days_std,custom_fpy,mixed_preempt_factor,avail_days_per_year,units_count_scen_A,units_count_scen_B1,units_count_scen_B2_batch,units_count_scen_B2_custom,isolation_annual_capex_opex_B2,notes
+DRUM_TVAC,大型空间热真空试验罐(TVAC),AIT环境试验中心,PROTECT_DIRECT_INPUTS,0,15,4,1,5.0,0.8,0.95,12.0,2.5,0.7,1.3,300,1.0,1.0,1.0,0.6,180.0,全厂核心瓶颈！1台罐可同烤4台批产(5天)或1台/批定制(12天)；B2外协/增配定制专用罐年费180万元
+DRUM_VIB,三轴力学振动/冲击试验台,AIT环境试验中心,CAP_FEEDING_LT,3,7,2,1,1.5,0.3,0.96,3.5,0.9,0.78,1.2,300,1.0,1.0,1.0,0.5,65.0,采用时间封顶保护(投料等待<=3天)；B2定制外协振动台年费65万元
+DRUM_OPT_DARK,星敏感器高精度光学暗室与转台,光学标定实验室,PROTECT_DIRECT_INPUTS,0,10,2,1,3.5,0.6,0.94,8.0,1.8,0.75,1.15,300,1.0,1.0,1.0,0.0,0.0,当前定制样板未占用光学暗室，仅批产星敏使用

@@ -1,0 +1,5 @@
+﻿warehouse_zone_id,warehouse_zone_name,capacity_uom,total_capacity,max_utilization,sizing_basis,overflow_cost_per_unit,notes
+WH_RAW,原材料常温主仓,PALLET,200,0.85,PEAK_OH,50000,有效可用170托；超容成本设高值表示尽量不爆仓
+WH_COLD,恒温冷库(2-8℃),PALLET,30,0.8,PEAK_OH,120000,冷库稀缺且外租昂贵，有效可用24托
+WH_WIP,车间线边半成品缓存区,PALLET,60,0.85,PEAK_OH,80000,车间面积有限，有效可用51托
+WH_FG,成品发货仓,PALLET,150,0.85,PEAK_OH,40000,有效可用127.5托

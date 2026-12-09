@@ -1,0 +1,7 @@
+﻿corr_group_a,corr_group_b,correlation_rho,rationale
+CONST_A,CONST_A,1.0,同星座自相关
+CONST_B,CONST_B,1.0,同星座自相关
+CUSTOM_GOV,CUSTOM_GOV,1.0,同定制体系自相关
+CONST_A,CONST_B,0.25,两个独立商业星座，受共性火箭运力微弱联动，具显著风险池化效应
+CONST_A,CUSTOM_GOV,0.05,商业星座与国家定制任务几乎独立
+CONST_B,CUSTOM_GOV,0.05,商业星座与国家定制任务几乎独立

@@ -1,0 +1,2 @@
+﻿drum_resource_id,drum_resource_name,workshop,avg_utilization,protection_policy,max_feeding_lt_days,notes
+DRUM_SMT_01,1号高速SMT贴片瓶颈线,电子一车间,0.93,PROTECT_DIRECT_INPUTS,0,全厂产能瓶颈，所有喂给SEMI-101的物理可存直接子件(SUB-301/RAW-002/SUB-302)强制设缓冲保护，杜绝瓶颈缺料停机

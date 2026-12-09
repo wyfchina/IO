@@ -1,0 +1,4 @@
+﻿item_id,business_track,horizon_days,planned_horizon_qty,wave_cycle_days,typical_wave_qty,plan_fulfillment_gamma,past_adu_ref,wave_error_std_qty,eol_days_remaining,ctt_days,target_confidence_alpha,late_penalty_per_day,demand_corr_group,unit_selling_price,unit_gross_margin,notes
+FG-OBC-BATCH,BATCH_CONSTELLATION,365,120,30,10,0.9,0.28,3.0,9999,28,0.9,800000,CONST_A,18.0,5.4,主力星座A月度脉动批产，波次计划误差标准差3套/月
+FG-STR-BATCH,BATCH_CONSTELLATION,365,120,30,10,0.92,0.3,3.2,9999,32,0.9,800000,CONST_B,15.0,4.8,面向星座B+部分A，与CONST_A跨星座低相关
+FG-OBC-CUSTOM,CUSTOM_HIGH_REL,365,8,180,4,0.95,0.02,1.2,9999,65,0.95,3000000,CUSTOM_GOV,160.0,72.0,高可靠国家/科研定制任务，单套毛利高、发射窗口违约惩罚极重

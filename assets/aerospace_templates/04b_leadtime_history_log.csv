@@ -1,0 +1,5 @@
+﻿record_id,item_id,order_date,admin_days,mfg_or_sup_days,shortage_wait_days,dpa_screen_days,rework_days,is_rework_or_reject,data_quality_flag
+AIT-202608-01,FG-OBC-BATCH,2026-08-01,0,12,3,2,0,0,CLEAN
+AIT-202609-02,FG-OBC-CUSTOM,2026-09-05,0,29,8,4,28,1,CLEAN
+PO-202601-11,RAW-FPGA-RH,2026-01-10,32,215,0,36,0,0,CLEAN
+PO-202603-19,RAW-FPGA-COTS,2026-03-15,6,84,0,11,0,0,CLEAN

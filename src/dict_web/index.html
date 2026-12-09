@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DDMRP 数据字典与口径治理工作台</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>DDMRP 数据字典与口径治理工作台</h1>
+      <div class="sub">权威字典版本 <b id="hdrVersion">-</b> · 最近更新 <span id="hdrUpdated">-</span></div>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi"><span class="kpi-lbl">对象表总数</span><b id="kpiObjects">0</b></div>
+      <div class="kpi"><span class="kpi-lbl">有效字段数</span><b id="kpiFields">0</b></div>
+      <div class="kpi"><span class="kpi-lbl">参与计算字段</span><b id="kpiCalc">0</b></div>
+      <div class="kpi kpi-status" id="kpiContractBox" onclick="switchView('audit')"><span class="kpi-lbl">程序一致性</span><b id="kpiContract">检查中</b></div>
+    </div>
+    <div class="global-actions">
+      <button class="btn btn-light" onclick="exportOfflineHtml()">导出离线网页 (.html)</button>
+      <button class="btn btn-light" onclick="exportStandardJson()">导出 JSON</button>
+      <button class="btn btn-light" onclick="exportFieldsCsv()">导出 CSV</button>
+      <button class="btn btn-primary" onclick="openXlsxModal()">导出填报 Excel (.xlsx)</button>
+      <button class="btn btn-light" onclick="openImportModal()">安全导入 (JSON/CSV)</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="catalog" onclick="switchView('catalog')">1. 字段目录</button>
+    <button class="tab" data-view="lineage" onclick="switchView('lineage')">2. 关系与血缘</button>
+    <button class="tab" data-view="history" onclick="switchView('history')">3. 变更履历与审查</button>
+    <button class="tab" data-view="audit" onclick="switchView('audit')">4. 数据体检与程序一致性</button>
+  </nav>
+
+  <main class="main-wrap">
+    <!-- 视图 1：三栏主从字段目录 -->
+    <section id="view-catalog" class="view active">
+      <div class="catalog-grid">
+        <aside class="panel tree-panel">
+          <div class="panel-head">
+            <select id="scopeFilter" onchange="onScopeChange()">
+              <option value="all">全部模板范围</option>
+              <option value="aerospace">商业航天双战略模板</option>
+              <option value="generic">通用制造基线模板</option>
+              <option value="both">跨模板通用与衍生</option>
+            </select>
+            <button class="btn btn-sm btn-light" onclick="openNewObjectModal()">+ 新增表</button>
+          </div>
+          <div id="domainTree" class="tree-list"></div>
+        </aside>
+
+        <section class="panel list-panel">
+          <div class="filter-bar">
+            <input id="searchInput" type="search" placeholder="搜索列名、中文名、业务含义、数学符号、部门..." oninput="renderFieldList()" />
+            <select id="roleFilter" onchange="renderFieldList()">
+              <option value="all">全部模型作用</option>
+              <option value="solver_constraint">直接参与求解</option>
+              <option value="preprocess_derived">参与前置换算</option>
+              <option value="des_param">排队仿真参数</option>
+              <option value="report_audit">仅报表与审计</option>
+              <option value="reserved_unused">预留暂未消费</option>
+            </select>
+            <select id="deptFilter" onchange="renderFieldList()"><option value="all">全部负责部门</option></select>
+            <select id="unitFilter" onchange="renderFieldList()">
+              <option value="all">全部单位</option>
+            </select>
+            <select id="statusFilter" onchange="renderFieldList()">
+              <option value="active">仅看生效中</option>
+              <option value="all">全部状态</option>
+              <option value="draft">草稿</option>
+              <option value="in-review">审核中</option>
+              <option value="deprecated">已停用</option>
+              <option value="superseded">已被替代</option>
+            </select>
+            <button class="btn btn-sm btn-primary" onclick="openFieldModal(null)">+ 新增字段</button>
+          </div>
+          <div id="objMetaBanner" class="obj-banner hidden"></div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>字段名</th>
+                  <th>中文名与一句话含义</th>
+                  <th>单位</th>
+                  <th>模型作用</th>
+                  <th>负责部门</th>
+                  <th>状态/版本</th>
+                </tr>
+              </thead>
+              <tbody id="fieldTableBody"></tbody>
+            </table>
+          </div>
+          <div id="policyParamsBox" class="policy-section hidden">
+            <h3>本表内置策略参数项（表 7 Key-Value 配置明细）</h3>
+            <table>
+              <thead><tr><th>策略键名</th><th>中文名</th><th>默认设定值</th><th>单位</th><th>模型作用</th><th>操作</th></tr></thead>
+              <tbody id="policyTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="panel detail-panel" id="detailDrawer">
+          <div class="empty-tip">请在中间列表点击任意字段，查看完整填报避坑提示、数学公式、上游血缘与修改履历。</div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 视图 2：关系与血缘视图 -->
+    <section id="view-lineage" class="view hidden">
+      <div class="panel lineage-mode-bar">
+        <div>
+          <b>视图展示模式：</b>
+          <button id="btnLineageGraphMode" class="btn btn-sm btn-primary" onclick="switchLineageMode('graph')">局部图模式（默认）</button>
+          <button id="btnLineageListMode" class="btn btn-sm btn-light" onclick="switchLineageMode('list')">列表模式</button>
+        </div>
+        <span class="graph-sub">点击局部图节点看详情，双击追踪上下游或跳转到表字段；需批量复制文本时可切回列表模式</span>
+      </div>
+      <div id="lineageGraphHost"></div>
+      <div id="lineageListBox" class="lineage-grid hidden">
+        <div class="panel">
+          <h3>表间外键关联关系</h3>
+          <div id="fkCards" class="fk-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>输出账单指标全链路溯源</h3>
+            <select id="lineageOutSelect" onchange="renderOutputLineage()"></select>
+          </div>
+          <div id="lineageTree"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 视图 3：变更履历与审查 -->
+    <section id="view-history" class="view hidden">
+      <div class="panel">
+        <div class="filter-bar">
+          <input id="logActorFilter" placeholder="按操作人筛选..." oninput="loadChangelog()" />
+          <input id="logSince" type="date" onchange="loadChangelog()" title="起始日期" />
+          <input id="logUntil" type="date" onchange="loadChangelog()" title="截止日期" />
+          <select id="logImpactFilter" onchange="loadChangelog()">
+            <option value="all">全部变更</option>
+            <option value="true">仅看影响计算程序</option>
+            <option value="false">仅看说明文案调整</option>
+          </select>
+          <button class="btn btn-sm btn-primary" onclick="exportChangeReport('md')">导出累计变更说明 (.md)</button>
+          <button class="btn btn-sm btn-light" onclick="exportChangeReport('csv')">导出变更明细 (.csv)</button>
+        </div>
+        <div id="changelogTimeline" class="timeline"></div>
+      </div>
+    </section>
+
+    <!-- 视图 4：数据体检与程序一致性核对 -->
+    <section id="view-audit" class="view hidden">
+      <div class="audit-stack">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>业务数据体检（红灯阻断 / 黄灯复核）</h3>
+            <div class="audit-controls">
+              <button class="btn btn-sm btn-light" onclick="fillAuditPreset('assets/aerospace_templates','aerospace')">预填：商业航天模板</button>
+              <button class="btn btn-sm btn-light" onclick="fillAuditPreset('assets/data_templates','generic')">预填：通用基线模板</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <input id="auditDirInput" value="assets/aerospace_templates" style="flex:1" placeholder="输入数据目录路径..." />
+            <select id="auditModeSelect">
+              <option value="aerospace">商业航天 10 表模式</option>
+              <option value="generic">通用基线 9 表模式</option>
+            </select>
+            <button class="btn btn-primary" onclick="runDatasetAudit()">开始体检</button>
+            <button class="btn btn-light" onclick="downloadAuditReport('md')">导出报告 (.md)</button>
+            <button class="btn btn-light" onclick="downloadAuditReport('csv')">导出报告 (.csv)</button>
+          </div>
+          <div id="datasetAuditResult"><div class="empty-tip">选择数据目录后点击“开始体检”，即可逐行检查量纲错填、缺漏与跨表红线。</div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>程序与权威字典四方一致性核对</h3>
+            <button class="btn btn-primary" onclick="runContractAudit()">立即核对</button>
+          </div>
+          <div id="contractAuditResult"><div class="empty-tip">正在等待核对结果...</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 模态弹窗：字段新增 / 编辑 -->
+  <div id="fieldModal" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-head"><h3 id="fieldModalTitle">编辑字段</h3><button class="close-btn" onclick="closeModal('fieldModal')">×</button></div>
+      <div class="modal-body form-grid">
+        <label>所属表<select id="fmObjectId"></select></label>
+        <label>英文列名 *<input id="fmFieldName" /></label>
+        <label>中文显示名 *<input id="fmDisplayCn" /></label>
+        <label>数据类型 *<select id="fmDataType"><option value="string">文本 string</option><option value="integer">整数 integer</option><option value="float">小数 float</option><option value="boolean_01">0/1布尔 boolean_01</option><option value="date">日期 date</option><option value="enum">枚举 enum</option></select></label>
+        <label>受控单位 *<select id="fmUnitCode"></select></label>
+        <label>引用枚举（enum 时必填）<select id="fmEnumRef"></select></label>
+        <label>负责部门 *<input id="fmOwnerDept" /></label>
+        <label>模型作用 *<select id="fmRole"><option value="solver_constraint">直接参与求解</option><option value="preprocess_derived">参与前置换算</option><option value="des_param">排队仿真参数</option><option value="report_audit">仅报表与审计</option><option value="reserved_unused">预留暂未消费</option></select></label>
+        <label>是否必填<select id="fmRequired" onchange="onRequiredToggle()"><option value="true">必填</option><option value="false">选填</option></select></label>
+        <label>是否允许为空<select id="fmNullable"><option value="false">不可为空</option><option value="true">允许为空</option></select></label>
+        <label>默认值<input id="fmDefault" /></label>
+        <label>典型填写示例<input id="fmExample" /></label>
+        <label>数值下限 (min)<input id="fmMin" type="number" step="any" /></label>
+        <label>数值上限 (max)<input id="fmMax" type="number" step="any" /></label>
+        <label class="span2">一句话业务含义 *<input id="fmMeaning" /></label>
+        <label class="span2">详细填报口径与避坑提示 *<textarea id="fmDetail" rows="2"></textarea></label>
+        <label>数学符号<input id="fmMath" /></label>
+        <label>ERP/PLM 来源提示<input id="fmErp" /></label>
+        <label class="span2">计算公式说明<input id="fmFormula" /></label>
+        <label>版本变更级别<select id="fmChangeType"><option value="">自动判定</option><option value="patch">补丁修订 (patch)</option><option value="minor">兼容性扩展 (minor)</option><option value="major">重大口径变更 (major)</option></select></label>
+        <label>操作人姓名 *<input id="fmActor" placeholder="如：张计划" /></label>
+        <label class="span2">本次变更原因 *（不少于 4 个字）<input id="fmReason" placeholder="如：明确该字段在自然日与万元口径下的取数边界" /></label>
+      </div>
+      <div class="modal-err" id="fieldModalErr"></div>
+      <div class="modal-foot">
+        <button class="btn btn-light" onclick="closeModal('fieldModal')">取消</button>
+        <button class="btn btn-primary" onclick="submitFieldModal()">保存并记录履历</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态弹窗：状态变更 / 停用替代 -->
+  <div id="statusModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head"><h3>变更字段状态（软停用不删历史）</h3><button class="close-btn" onclick="closeModal('statusModal')">×</button></div>
+      <div class="modal-body form-grid">
+        <div class="span2" id="stTargetLabel"></div>
+        <label>目标状态 *<select id="stNewStatus"><option value="active">生效中 (active)</option><option value="in-review">审核中 (in-review)</option><option value="draft">草稿 (draft)</option><option value="deprecated">已停用 (deprecated)</option><option value="superseded">已被替代 (superseded)</option></select></label>
+        <label>替代新字段 ID（选 superseded 时必填）<input id="stSupersededBy" placeholder="如 aero.01_items_master.new_col" /></label>
+        <label>操作人姓名 *<input id="stActor" /></label>
+        <label class="span2">变更原因 *（不少于 4 个字）<input id="stReason" placeholder="说明停用或切换新字段的原因" /></label>
+      </div>
+      <div class="modal-err" id="statusModalErr"></div>
+      <div class="modal-foot">
+        <button class="btn btn-light" onclick="closeModal('statusModal')">取消</button>
+        <button class="btn btn-primary" onclick="submitStatusModal()">确认变更</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态弹窗：新增数据表 -->
+  <div id="objModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head"><h3>新增业务表对象</h3><button class="close-btn" onclick="closeModal('objModal')">×</button></div>
+      <div class="modal-body form-grid">
+        <label>对象唯一编码 *<input id="obId" placeholder="aero.08_custom_rules" /></label>
+        <label>英文表名 *<input id="obName" placeholder="08_custom_rules" /></label>
+        <label>中文表名 *<input id="obCn" placeholder="定制合规补充表" /></label>
+        <label>所属业务域 *<select id="obDomain"></select></label>
+        <label>对象类型<select id="obKind"><option value="input_csv">业务输入 CSV</option><option value="policy_kv">策略参数表</option><option value="output_csv">输出账单表</option></select></label>
+        <label>模板范围<select id="obScope"><option value="aerospace">商业航天</option><option value="generic">通用基线</option><option value="both">跨模板</option></select></label>
+        <label>牵头部门 *<input id="obDept" value="供应链计划部" /></label>
+        <label>操作人 *<input id="obActor" /></label>
+        <label class="span2">说明与新增原因 *（>=4字）<input id="obReason" placeholder="新增业务扩展采集表说明" /></label>
+      </div>
+      <div class="modal-err" id="objModalErr"></div>
+      <div class="modal-foot">
+        <button class="btn btn-light" onclick="closeModal('objModal')">取消</button>
+        <button class="btn btn-primary" onclick="submitObjectModal()">创建数据表</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态弹窗：导出防呆 Excel -->
+  <div id="xlsxModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head"><h3>导出客户防呆填报包 (.xlsx)</h3><button class="close-btn" onclick="closeModal('xlsxModal')">×</button></div>
+      <div class="modal-body form-grid">
+        <label class="span2">选择模板套件
+          <select id="xlsxMode">
+            <option value="aerospace">商业航天双战略 10 表套件（含分工页+万元警示+下拉枚举）</option>
+            <option value="generic">通用制造基线 9 表套件（含分工页+下拉枚举）</option>
+          </select>
+        </label>
+        <label class="span2">数据区行预置方式
+          <select id="xlsxSample">
+            <option value="true">包含样板数据行（推荐发给客户照样修改）</option>
+            <option value="false">仅输出空白填报模板（保留表头说明与下拉验证）</option>
+          </select>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-light" onclick="closeModal('xlsxModal')">取消</button>
+        <button class="btn btn-primary" onclick="confirmExportXlsx()">立即生成下载</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态弹窗：安全批量导入（预览 Diff 再确认提交） -->
+  <div id="importModal" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-head"><h3>安全批量导入字典字段（先核验预览再落盘）</h3><button class="close-btn" onclick="closeModal('importModal')">×</button></div>
+      <div class="modal-body">
+        <div class="filter-bar">
+          <select id="impFormat"><option value="json">JSON 数组</option><option value="csv">CSV 文本</option></select>
+          <input type="file" id="impFile" accept=".json,.csv" onchange="loadImportFile(event)" />
+          <button class="btn btn-light" onclick="runImportPreview()">1. 校验并预览 Diff</button>
+        </div>
+        <textarea id="impText" rows="7" style="width:100%" placeholder="粘贴 JSON 数组或 CSV 内容，或选择本地文件..."></textarea>
+        <div id="impPreviewBox" class="preview-box"></div>
+        <div class="form-grid" style="margin-top:10px">
+          <label>操作人姓名 *<input id="impActor" /></label>
+          <label>导入说明 / 变更原因 *（>=4字）<input id="impReason" placeholder="例如：批量增补卫星型号合规字段" /></label>
+        </div>
+        <div class="modal-err" id="impModalErr"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-light" onclick="closeModal('importModal')">关闭</button>
+        <button class="btn btn-primary" id="btnImportCommit" disabled onclick="commitImport()">2. 确认提交并落盘</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模态弹窗：编辑全局策略参数 -->
+  <div id="policyModal" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-head"><h3>编辑策略参数定义</h3><button class="close-btn" onclick="closeModal('policyModal')">×</button></div>
+      <div class="modal-body form-grid">
+        <label>中文名称 *<input id="pmCn" /></label>
+        <label>默认参考值<input id="pmDefault" /></label>
+        <label class="span2">一句话业务含义 *<textarea id="pmMeaning" rows="2"></textarea></label>
+        <label class="span2">详细口径与防坑说明 *<textarea id="pmDetail" rows="3"></textarea></label>
+        <label>操作人 *<input id="pmActor" /></label>
+        <label>变更原因 *（>=4字）<input id="pmReason" /></label>
+      </div>
+      <div class="modal-err" id="policyModalErr"></div>
+      <div class="modal-foot">
+        <button class="btn btn-light" onclick="closeModal('policyModal')">取消</button>
+        <button class="btn btn-primary" onclick="submitPolicyModal()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/graph.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

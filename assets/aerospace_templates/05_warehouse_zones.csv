@@ -1,0 +1,7 @@
+﻿warehouse_zone_id,warehouse_zone_name,env_spec,capacity_uom,total_capacity,max_utilization,sizing_basis,overflow_annual_cost_per_unit,notes
+WH_N2_ESD,防静电恒湿氮气元器件柜区,ESD/N2/20±3℃/RH<10%,CABINET_SLOT,120,0.85,PEAK_OH,6000,有效可用102格位；超容需增购氮气柜年化折旧6000元/格
+WH_CLEAN_1K,千级洁净室光学器件库,ISO6千级洁净/20±2℃,CLEAN_SHELF,80,0.8,PEAK_OH,15000,有效可用64架位；洁净室扩容极其昂贵
+WH_HAZMAT,宇航低温危化特种胶库,2-8℃防爆/双人双锁,CABINET_SLOT,20,0.8,PEAK_OH,20000,有效可用16格位
+WH_WIP,总装车间线边结构缓存区,十万级洁净常温,PALLET,60,0.85,PEAK_OH,4000,有效可用51托
+WH_RAW,普通金属毛坯原材料仓,常温防潮,PALLET,100,0.85,PEAK_OH,2000,有效可用85托
+WH_FG,单机成品待发运检定区,万级洁净防震,SHOCK_CASE,50,0.85,PEAK_OH,8000,有效可用42.5专用防震箱位

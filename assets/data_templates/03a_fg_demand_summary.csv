@@ -1,0 +1,3 @@
+﻿item_id,avg_daily_demand,std_daily_demand,ctt_days,late_penalty_per_day,demand_corr_group,notes
+FG-101,40.0,12.0,0,,CORR_GRP_A,MTS标准品，现货发运(CTT=0)
+FG-201,25.0,14.0,8,2000000,CORR_GRP_B,MTO重点客户品，要求8个自然日内交付

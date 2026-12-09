@@ -1,0 +1,11 @@
+﻿item_id,lt_min_days,lt_p50_days,lt_p90_days,lt_max_days,dist_type,notes
+FG-101,3.0,4.0,5.5,7.0,LOGNORMAL,总装波动较小
+FG-201,3.5,5.0,6.5,8.0,LOGNORMAL,定制装配含测试
+SEMI-101,4.0,6.0,9.0,12.0,GAMMA,经过瓶颈SMT线，右偏长尾明显
+SEMI-201,2.0,3.0,4.0,5.0,TRIANGULAR,涂装连线较稳定
+SUB-301,3.0,4.0,5.5,7.0,LOGNORMAL,含恒温固化2天
+SUB-302,5.0,7.0,9.5,12.0,LOGNORMAL,机加工批量排队
+RAW-001,14.0,18.0,26.0,35.0,LOGNORMAL,进口化工，清关波动大
+RAW-002,18.0,25.0,38.0,50.0,LOGNORMAL,长交期芯片
+RAW-003,9.0,12.0,15.0,18.0,TRIANGULAR,国内成熟铝材供应商
+RAW-004,10.0,14.0,20.0,26.0,LOGNORMAL,与RAW-001同供应商

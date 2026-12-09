@@ -1,0 +1,11 @@
+﻿item_id,item_name,item_type,product_family,fulfillment_mode,uom,is_eligible_buffer,is_critical_buffer,purchase_price,external_var_cost,moq,order_cycle_days,nominal_lt_days,lt_category,ltf_override,supply_variability_tier,setup_mgmt_cost,warehouse_zone_id,unit_storage_cap,shelf_life_days,min_remaining_shelf_life_days,shelf_life_safety_ratio,drum_resource_id,supplier_or_line_group,is_current_buffered,notes
+FG-101,标准型控制终端A,FG,FAM_A,MTS,PCS,1,0,0,12.0,50,3,4,SHORT,,LOW,,WH_FG,0.02,365,90,0.85,,LINE_ASM_01,1,常规备库成品
+FG-201,定制型高频终端B,FG,FAM_B,MTO,PCS,0,0,0,18.0,20,0,5,SHORT,,MEDIUM,,WH_FG,0.02,180,60,0.85,,LINE_ASM_01,0,按单生产成品，CTT=8天
+SEMI-101,通用核心控制模组,INT,COMMON,NA,PCS,1,0,0,15.0,200,5,6,MEDIUM,,MEDIUM,,WH_WIP,0.01,180,30,0.85,DRUM_SMT_01,LINE_SMT_01,0,跨FG-101/FG-201共用，经过瓶颈SMT线
+SEMI-201,定制涂装外壳半成品,INT,FAM_B,NA,PCS,0,0,0,8.0,50,0,3,SHORT,,LOW,,,0.0,9999,0,1.0,,LINE_PAINT_01,0,烘烤连线不可落地中间态(is_eligible_buffer=0)
+SUB-301,精密涂胶防护组件,INT,COMMON,NA,PCS,1,0,0,5.0,100,3,4,SHORT,,MEDIUM,,WH_COLD,0.008,20,5,0.85,,LINE_GLUE_01,0,喂给瓶颈SEMI-101的直接子件；需存冷库且短效期(20天)
+SUB-302,预加工铝合金支架,INT,COMMON,NA,PCS,1,0,0,4.0,300,7,7,MEDIUM,,LOW,,WH_WIP,0.015,9999,0,1.0,,LINE_CNC_01,0,跨SEMI-101/SEMI-201共用半成品
+RAW-001,进口特种环氧胶,RAW,COMMON,NA,KG,1,0,180.0,0,50,7,18,LONG,,HIGH,,WH_COLD,0.05,45,10,0.85,,SUP_CHEM_A,1,冷库存储，保质期45天，与RAW-004同供应商
+RAW-002,主控微处理器芯片,RAW,COMMON,NA,PCS,1,0,95.0,0,500,14,25,LONG,,HIGH,,WH_RAW,0.0005,730,90,0.9,,SUP_CHIP_B,1,喂给瓶颈SEMI-101的长交期进口芯片
+RAW-003,6061铝合金型材,RAW,COMMON,NA,KG,1,0,28.0,0,500,7,12,MEDIUM,,LOW,,WH_RAW,0.002,9999,0,1.0,,SUP_METAL_C,1,常规大宗原料，MOQ较大
+RAW-004,定制色粉与包材套料,RAW,FAM_B,NA,SET,1,0,35.0,0,100,7,14,MEDIUM,,MEDIUM,,WH_RAW,0.01,365,30,0.85,,SUP_CHEM_A,0,与RAW-001同供应商(SUP_CHEM_A)，交期存在联动

@@ -1,0 +1,17 @@
+﻿param_key,param_value,unit_or_enum,description
+time_calendar_basis,CALENDAR_DAYS,CALENDAR_DAYS / WORKING_DAYS,全系统统一时间口径（强烈建议自然日）
+confidence_level_alpha,0.90,0.5~0.99,缓冲设计DLT与MTO交期承诺的目标置信水平(alpha)
+risk_measure_mode,CVAR,CVAR / EXACT_VAR,风险度量方式：推荐CVAR(尾部均值，线性高速且按单品考核)
+ltf_mode,FIXED_TIER,FIXED_TIER / SOS2_PIECEWISE,LTF计算模式：一期推荐FIXED_TIER，进阶可切SOS2分段线性
+default_lambda_cost,5000,元/个缓冲点,单个解耦点默认管理门槛费(用于自动去冗余与画帕累托曲线)
+max_total_buffers_kmax,,个(留空表示不限),全系统允许设立的最大缓冲点总数上限(可选治理约束)
+default_mto_late_penalty,1000000,元/天,MTO交期超期软约束诊断权重
+shelf_life_enforce_mode,PEAK_OH,PEAK_OH / AOH,保质期覆盖天数校验口径：推荐PEAK_OH即(RZ+GZ)/ADU
+ltf_short_val,0.70,无量纲,SHORT类物料默认DDMRP提前期系数(LTF)
+ltf_medium_val,0.50,无量纲,MEDIUM类物料默认DDMRP提前期系数(LTF)
+ltf_long_val,0.30,无量纲,LONG类物料默认DDMRP提前期系数(LTF)
+vf_low_val,0.25,无量纲,LOW综合波动等级默认变异性系数(VF)
+vf_medium_val,0.50,无量纲,MEDIUM综合波动等级默认变异性系数(VF)
+vf_high_val,0.75,无量纲,HIGH综合波动等级默认变异性系数(VF)
+cv_threshold_low,0.30,无量纲,聚合需求CV低于此值倾向低波动
+cv_threshold_high,0.70,无量纲,聚合需求CV高于此值倾向高波动
